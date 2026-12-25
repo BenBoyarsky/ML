@@ -1,14 +1,18 @@
+#The purpose of this program is to verify that my gradient descent algorithm correctly identifies the weights and bias
+#You input weights and a bias, noisy data is created around these parameters, then it runs gradient descent to find the
+#parameters from the data
+
 import numpy as np
 import pandas as pd
 from matplotlib import pyplot as plt
 import sys
 from pathlib import Path
-ml_folder = Path.cwd().parent
+import ast
+ml_folder = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ml_folder))
-from Data_Creator import linear_data_creator
-    #Y, W are column vectors
-    #X is matrix w/ columns as features, and rows as individual samples
-
+from Data_Creator import multiple_linear_data_creator
+#Y, W are column vectors
+#X is matrix w/ columns as features, and rows as individual samples
 
 def mean_square_error(X: np.ndarray, Y: np.ndarray, W: np.ndarray, b):
     num_samples = X.shape[0]
@@ -52,7 +56,18 @@ def gradient_descent(X: np.ndarray, Y: np.ndarray, W_in = None, b_in = 0, cost_f
     return W_best, b_best
 
 def main():
-    pass
+    print("=====Multiple Linear Regression Using Gradient Descent=====")
+    weights_as_string = input("Weights [w1, w2, ...]: ")
+    weights_as_list = ast.literal_eval(weights_as_string)
+    W = np.array(weights_as_list).reshape(-1, 1)
+    b = float(input("Bias: "))
+    X, Y = multiple_linear_data_creator(W, b)
+    W_best, b_best = gradient_descent(X, Y)
+    print("Best parameters: ")
+    for i in range(W_best.shape[0]):
+        print(f"w{i}: {np.round(W_best[i, 0], 2)}")
+    print(f"b: {np.round(b, 2)}")
+    
 
 if __name__ == "__main__":
     main()

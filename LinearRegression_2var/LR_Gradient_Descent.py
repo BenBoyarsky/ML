@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import sys
 from pathlib import Path
-ml_folder = Path.cwd().parent
+ml_folder = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ml_folder))
 from Data_Creator import linear_data_creator
 

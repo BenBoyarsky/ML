@@ -31,3 +31,9 @@ def multiple_linear_data_creator(W: np.ndarray, b: Union[float, int] , x_range: 
     noisyOutputs = actualOutputs + np.random.normal(0, tolerance, actualOutputs.shape)
     noisyOutputsAsColumnVector = np.vstack(noisyOutputs)
     return randomInputs, noisyOutputsAsColumnVector
+
+if __name__ == "__main__":
+    W = np.array([[1],
+                  [2]])
+    b = 3
+    data = multiple_linear_data_creator(W, b)
