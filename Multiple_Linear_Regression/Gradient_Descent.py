@@ -31,7 +31,7 @@ def mean_square_error_gradient(X: np.ndarray, Y: np.ndarray, W: np.ndarray, b) -
     grad[-1] = dJ_db
     return grad
 
-def gradient_descent(X: np.ndarray, Y: np.ndarray, W_in = None, b_in = 0, cost_function = mean_square_error, gradient_function = mean_square_error_gradient, alpha = 0.01, iterations = 5000):
+def gradient_descent(X: np.ndarray, Y: np.ndarray, W_in = None, b_in = 0, cost_function = mean_square_error, gradient_function = mean_square_error_gradient, alpha = 0.01, iterations = 10000):
     num_samples, num_features = X.shape
     
     if W_in is None:
