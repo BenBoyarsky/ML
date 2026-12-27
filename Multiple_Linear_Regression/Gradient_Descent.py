@@ -11,6 +11,7 @@ import ast
 ml_folder = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ml_folder))
 from Data_Creator import multiple_linear_data_creator
+from Learning_curve import learning_curve
 #Y, W are column vectors
 #X is matrix w/ columns as features, and rows as individual samples
 
@@ -31,7 +32,7 @@ def mean_square_error_gradient(X: np.ndarray, Y: np.ndarray, W: np.ndarray, b) -
     grad[-1] = dJ_db
     return grad
 
-def gradient_descent(X: np.ndarray, Y: np.ndarray, W_in = None, b_in = 0, cost_function = mean_square_error, gradient_function = mean_square_error_gradient, alpha = 0.01, iterations = 10000):
+def gradient_descent(X: np.ndarray, Y: np.ndarray, W_in = None, b_in = 0, cost_function = mean_square_error, gradient_function = mean_square_error_gradient, alpha = 0.01, iterations = 10000, return_cost_history = False):
     num_samples, num_features = X.shape
     
     if W_in is None:
@@ -46,14 +47,17 @@ def gradient_descent(X: np.ndarray, Y: np.ndarray, W_in = None, b_in = 0, cost_f
         grad = gradient_function(X, Y, W_history[i], b_history[i])
         W_b -= alpha * grad
         W_history.append(W_b[:-1].copy())
-        b_history.append(W_b[-1].copy())
+        b_history.append(W_b[-1, 0])
         cost = cost_function(X, Y, W_b[:-1], W_b[-1])
         cost_history.append(cost)
         if cost < cost_history[min_cost_index]:
             min_cost_index = i + 1
     W_best = W_history[min_cost_index]
     b_best = b_history[min_cost_index]
-    return W_best, b_best
+    if return_cost_history == False:
+        return W_best, b_best
+    else:
+        return W_best, b_best, cost_history
 
 def main():
     print("=====Multiple Linear Regression Using Gradient Descent=====")
@@ -61,13 +65,25 @@ def main():
     weights_as_list = ast.literal_eval(weights_as_string)
     W = np.array(weights_as_list).reshape(-1, 1)
     b = float(input("Bias: "))
-    X, Y = multiple_linear_data_creator(W, b)
-    W_best, b_best = gradient_descent(X, Y)
+    while True:
+        see_learning_curve_as_str = input("See Learning Curve Y/N: ")
+        if see_learning_curve_as_str.lower() == "y":
+            see_learning_curve = True
+            break
+        elif see_learning_curve_as_str.lower() == "n":
+            see_learning_curve = False
+            break
+        else:
+            print("Must input Y or N. Try Again.")
+
+    X, Y = multiple_linear_data_creator(W, b,)
+    W_best, b_best, cost_history = gradient_descent(X, Y, return_cost_history=True, iterations=500) 
     print("Best parameters: ")
     for i in range(W_best.shape[0]):
         print(f"w{i}: {np.round(W_best[i, 0], 2)}")
-    print(f"b: {np.round(b, 2)}")
-    
+    print(f"b: {np.round(b_best, 2)}")
+    if see_learning_curve:
+            learning_curve(cost_history)
 
 if __name__ == "__main__":
     main()

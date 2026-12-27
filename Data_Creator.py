@@ -19,7 +19,7 @@ def linear_data_creator(w, b, x_range = [1, 10], tolerance = 0.05, num = 50) -> 
         data.append([x,y])
     return np.vstack(data)
 
-def multiple_linear_data_creator(W: np.ndarray, b: Union[float, int] , x_range: np.ndarray = None, tolerance = 0.05, num_samples = 50) -> np.ndarray:
+def multiple_linear_data_creator(W: np.ndarray, b: Union[float, int] , x_range: np.ndarray = None, tolerance = 0.05, num_samples = 500) -> np.ndarray:
     m = len(W)
     if x_range is None:
         data = []
