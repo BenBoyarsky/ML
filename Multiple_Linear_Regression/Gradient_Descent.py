@@ -59,6 +59,54 @@ def gradient_descent(X: np.ndarray, Y: np.ndarray, W_in = None, b_in = 0, cost_f
     else:
         return W_best, b_best, cost_history
 
+def mean_normalization(X: np.ndarray):
+    min = []
+    max = []
+    mean = []
+    R =[]
+    for i in range(X.shape[1]):
+        x_i = X[:, i]
+        min.append(np.min(x_i))
+        max.append(np.max(x_i))
+        mean.append(x_i.mean())
+        R.append(max[i]-min[i])
+    X_scaled = (X - np.array(mean)) / np.array(R)
+    return X_scaled, np.array(mean).reshape(-1, 1), np.array(R).reshape(-1, 1)
+
+def inverse_mean_normalization_weights(W_scaled, b_scaled, means, ranges):
+    W = W_scaled / ranges
+    b = b_scaled - np.sum(W * means)
+    return W, b
+
+def gradient_descent_with_feature_scaling(X: np.ndarray, Y: np.ndarray, W_in = None, b_in = 0, cost_function = mean_square_error, gradient_function = mean_square_error_gradient, alpha = 0.01, iterations = 10000, return_cost_history = False):
+    X_scaled, means, ranges = mean_normalization(X)
+    num_samples, num_features = X.shape
+    
+    if W_in is None:
+        W_in = np.zeros((num_features, 1))
+    W_b = np.vstack((W_in, [[b_in]])).astype(float)
+
+    W_history = [W_in]
+    b_history = [b_in]
+    cost_history = [cost_function(X_scaled, Y, W_in, b_in)]
+    min_cost_index = 0
+    for i in range(iterations):
+        grad = gradient_function(X_scaled, Y, W_history[i], b_history[i])
+        W_b -= alpha * grad
+        W_history.append(W_b[:-1].copy())
+        b_history.append(W_b[-1, 0])
+        cost = cost_function(X_scaled, Y, W_b[:-1], W_b[-1])
+        cost_history.append(cost)
+        if cost < cost_history[min_cost_index]:
+            min_cost_index = i + 1
+    W_scaled_best = W_history[min_cost_index]
+    b_scaled_best = b_history[min_cost_index]
+    W_best, b_best = inverse_mean_normalization_weights(W_scaled_best, b_scaled_best, means, ranges)
+    if return_cost_history == False:
+        return W_best, b_best
+    else:
+        return W_best, b_best, cost_history
+
 def main():
     print("=====Multiple Linear Regression Using Gradient Descent=====")
     weights_as_string = input("Weights [w1, w2, ...]: ")
@@ -75,9 +123,22 @@ def main():
             break
         else:
             print("Must input Y or N. Try Again.")
+    while True:
+        use_feature_scaling = input("Use Feature Scaling Y/N: ")
+        if use_feature_scaling.lower() == "y":
+            use_feature_scaling = True
+            break
+        elif use_feature_scaling.lower() == "n":
+            use_feature_scaling = False
+            break
+        else:
+            print("Must input Y or N. Try Again.")
 
-    X, Y = multiple_linear_data_creator(W, b,)
-    W_best, b_best, cost_history = gradient_descent(X, Y, return_cost_history=True, iterations=500) 
+    X, Y = multiple_linear_data_creator(W, b, num_samples=1000)
+    if use_feature_scaling:
+        W_best, b_best, cost_history = gradient_descent_with_feature_scaling(X, Y, return_cost_history=True, iterations=10000)
+    else:
+        W_best, b_best, cost_history = gradient_descent(X, Y, return_cost_history=True, iterations=10000) 
     print("Best parameters: ")
     for i in range(W_best.shape[0]):
         print(f"w{i}: {np.round(W_best[i, 0], 2)}")
