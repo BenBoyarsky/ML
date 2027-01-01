@@ -31,7 +31,8 @@ def multiple_linear_data_creator(W: np.ndarray, b: Union[float, int] , x_range: 
         x_range = np.vstack(data)
     randomInputs = np.random.uniform(x_range[:, 0], x_range[:, 1], (num_samples, m))
     actualOutputs = randomInputs @ W + b
-    noisyOutputs = actualOutputs + np.random.normal(0, tolerance, actualOutputs.shape)
+    noise_std = np.std(actualOutputs) * tolerance
+    noisyOutputs = actualOutputs + np.random.normal(0, noise_std, actualOutputs.shape)
     noisyOutputsAsColumnVector = np.vstack(noisyOutputs)
     return randomInputs, noisyOutputsAsColumnVector
 
@@ -44,7 +45,8 @@ def function_data_creator(function: Callable[..., float | int], ranges: np.ndarr
         ranges = np.vstack(data_range)
     randomInputs = np.random.uniform(ranges[:,0], ranges[:,1], (num_samples, m))
     actualOutputs = function(*randomInputs.T)
-    noisyOutputs = actualOutputs + np.random.normal(0, tolerance, actualOutputs.shape)
+    noise_std = np.std(actualOutputs) * tolerance
+    noisyOutputs = actualOutputs + np.random.normal(0, noise_std, actualOutputs.shape)
     noisyOutputsAsColumnVector = np.vstack(noisyOutputs)
     return randomInputs, noisyOutputsAsColumnVector
 
