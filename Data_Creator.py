@@ -12,7 +12,7 @@ def random_num_in_range(range) -> float:
 
 #tolerance is the percent as a decimal that data can differ from the original line based on
 #the midpoint of the line
-def linear_data_creator(w, b, x_range = [1, 10], tolerance = 0.05, num = DEFAULT_NUM_SAMPLES) -> np.ndarray:
+def linear_data_creator(w, b, x_range = [1, 10], tolerance = DEFAULT_TOLERANCE, num = DEFAULT_NUM_SAMPLES) -> np.ndarray:
     num
     data = []
     noise = (w * ((x_range[1] + x_range[0]) / 2) + b) * tolerance
